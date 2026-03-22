@@ -73,6 +73,24 @@ Download a single video from a playlist URL (skip other playlist items):
 python video_downloader.py --no-playlist https://www.youtube.com/watch?v=dQw4w9WgXcQ
 ```
 
+## Filepath Tracking
+
+After each download completes, the tool prints the absolute path(s) of the saved file(s):
+
+```
+Download complete.
+Saved to: /home/user/Downloads/My Video Title.mp4
+```
+
+When downloading a playlist or when multiple files are produced (e.g. video + subtitles), all paths are listed:
+
+```
+Download complete.
+Saved files:
+  /home/user/Downloads/Video 1.mp4
+  /home/user/Downloads/Video 2.mp4
+```
+
 ## Supported Sites
 
 yt-dlp supports 1000+ sites including YouTube, Vimeo, Twitter/X, Reddit, TikTok, and many more.

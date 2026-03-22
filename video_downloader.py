@@ -90,6 +90,19 @@ def build_ydl_opts(args):
     return opts
 
 
+def make_filepath_tracker():
+    """Return a (hook, filepaths) pair to track downloaded file paths."""
+    filepaths = []
+
+    def hook(d):
+        if d["status"] == "finished":
+            filepath = d.get("filename") or d.get("info_dict", {}).get("filepath")
+            if filepath and filepath not in filepaths:
+                filepaths.append(filepath)
+
+    return hook, filepaths
+
+
 def download(url, opts):
     try:
         import yt_dlp
@@ -97,8 +110,15 @@ def download(url, opts):
         print("Error: yt-dlp is not installed. Run: pip install yt-dlp", file=sys.stderr)
         sys.exit(1)
 
+    tracker_hook, filepaths = make_filepath_tracker()
+    opts = dict(opts)
+    opts.setdefault("progress_hooks", [])
+    opts["progress_hooks"] = list(opts["progress_hooks"]) + [tracker_hook]
+
     with yt_dlp.YoutubeDL(opts) as ydl:
         ydl.download([url])
+
+    return filepaths
 
 
 def main():
@@ -114,9 +134,16 @@ def main():
         print(f"Output: {args.output}")
 
     try:
-        download(args.url, opts)
+        filepaths = download(args.url, opts)
         if not args.list_formats:
             print("Download complete.")
+            if filepaths:
+                if len(filepaths) == 1:
+                    print(f"Saved to: {os.path.abspath(filepaths[0])}")
+                else:
+                    print("Saved files:")
+                    for path in filepaths:
+                        print(f"  {os.path.abspath(path)}")
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
